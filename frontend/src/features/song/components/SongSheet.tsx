@@ -129,7 +129,8 @@ function renderLines(lines: Line[], hideChords: boolean, transpose?: (t: ChordTo
 }
 
 /**
- * Pure chord-sheet renderer (monospace so chords stay above their syllables).
+ * Pure chord-sheet renderer. Uses the UI font (Inter), like the original viewer:
+ * songs were authored with chord spacing aligned against it.
  * Memoized: parents re-render on unrelated state, the sheet only when its
  * inputs change.
  */

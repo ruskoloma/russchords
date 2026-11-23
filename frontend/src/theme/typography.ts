@@ -1,6 +1,6 @@
 /**
- * Inter for the UI, JetBrains Mono for chord sheets (monospace keeps chords
- * aligned above the lyrics). Both are bundled via @fontsource so the app
+ * Inter for the UI and chord sheets; JetBrains Mono for small chord/key labels.
+ * Both are bundled via @fontsource so the app
  * works offline.
  */
 

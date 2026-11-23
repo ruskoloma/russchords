@@ -232,7 +232,7 @@ button.list-row:hover,
 /* ------------------------------------------------------------------ */
 
 .song-sheet {
-	font-family: var(--mantine-font-family-monospace);
+	font-family: var(--mantine-font-family);
 	line-height: 1.45;
 	margin: 0;
 	white-space: pre;
@@ -276,9 +276,9 @@ button.list-row:hover,
 	margin-top: 0.9em;
 }
 
-/* Monospace, non-wrapping editor for chord sheets. */
+/* Non-wrapping editor for chord sheets (same font as the sheet so alignment matches). */
 .chord-editor textarea {
-	font-family: var(--mantine-font-family-monospace);
+	font-family: var(--mantine-font-family);
 	white-space: pre;
 	overflow-wrap: normal;
 	overflow-x: auto;
