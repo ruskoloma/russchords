@@ -23,6 +23,22 @@ test.describe('Editing (signed in)', () => {
 		await expect(page.getByText('Song 1 (edited)')).toBeVisible();
 	});
 
+	for (const width of [390, 1440]) {
+		test(`notes appear above the song text at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			await mockBackend(page);
+			await page.goto('/song/edit/1');
+			const notes = page.getByRole('textbox', { name: 'Notes' });
+			const content = page.getByRole('textbox', { name: 'Song text with chords' });
+			await expect(notes).toBeVisible();
+			await expect(content).toBeVisible();
+			expect((await notes.boundingBox())!.y).toBeLessThan((await content.boundingBox())!.y);
+			await notes.fill('Tempo: 85 BPM');
+			await page.getByRole('button', { name: 'Save' }).click();
+			await expect(page.getByText('Tempo: 85 BPM')).toBeVisible();
+		});
+	}
+
 	test('editing a playlist twice applies both changes', async ({ page }) => {
 		const backend = await mockBackend(page);
 		await page.goto('/playlist/10');

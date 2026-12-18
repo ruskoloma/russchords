@@ -341,6 +341,17 @@ export function SongEditor({ initial, draftKey, tagSuggestions, submitLabel, onS
 							</Stack>
 						</Card>
 
+						<Card>
+							<Textarea
+								label="Notes"
+								description="Tempo, instrument sounds, arrangement hints, capo, who leads… Visible to anyone you share the song with."
+								value={values.notes}
+								onChange={(e) => set('notes', e.currentTarget.value)}
+								autosize
+								minRows={3}
+							/>
+						</Card>
+
 						{!isWide && (
 							<SegmentedControl
 								fullWidth
@@ -354,17 +365,6 @@ export function SongEditor({ initial, draftKey, tagSuggestions, submitLabel, onS
 						)}
 
 						{isWide || mobileTab === 'edit' ? <Card>{contentEditor}</Card> : preview}
-
-						<Card>
-							<Textarea
-								label="Notes"
-								description="Arrangement hints, capo, who leads… Visible to anyone you share the song with."
-								value={values.notes}
-								onChange={(e) => set('notes', e.currentTarget.value)}
-								autosize
-								minRows={3}
-							/>
-						</Card>
 					</Stack>
 				</Grid.Col>
 				{isWide && <Grid.Col span={{ base: 12, lg: 5 }}>{preview}</Grid.Col>}
