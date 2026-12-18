@@ -15,7 +15,7 @@ function renderNotes(notes?: string | null, stage = false) {
 describe('SongNotes', () => {
 	it.each([null, undefined, '', ' \n '])('does not render blank notes (%s)', (notes) => {
 		renderNotes(notes);
-		expect(screen.queryByText('Notes')).not.toBeInTheDocument();
+		expect(screen.queryByText('Notes')).toBeNull();
 	});
 
 	it.each([false, true])('renders multiline notes (stage=%s)', (stage) => {
@@ -23,6 +23,6 @@ describe('SongNotes', () => {
 		renderNotes(notes, stage);
 		const text = screen.getByText('Tempo: 85 BPM Sound: Piano + Pad');
 		expect(text.textContent).toBe(notes);
-		expect(text).toHaveStyle({ whiteSpace: 'pre-wrap' });
+		expect(text.style.whiteSpace).toBe('pre-wrap');
 	});
 });
