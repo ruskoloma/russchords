@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ActionIcon, Alert, Badge, Button, Group, Stack, Text, Tooltip } from '@mantine/core';
 import { IconDeviceFloppy, IconLogin, IconShare } from '@tabler/icons-react';
-import { useCachedSong } from '../api/holychords';
+import { useCachedSong, useRefreshCachedSong } from '../api/holychords';
 import { useForkCachedSong, useMyForks } from '../api/songs';
 import { isNotFound } from '../api/client';
 import { useSession } from '../auth/useSession';
@@ -27,6 +27,7 @@ export function CachedSongPage() {
 	const { data: song, isPending, error, refetch } = useCachedSong(id);
 	const forks = useMyForks(Number(id));
 	const fork = useForkCachedSong();
+	const refresh = useRefreshCachedSong();
 	usePageTitle(song?.name);
 
 	if (isPending) return <SongSkeleton />;
@@ -53,7 +54,7 @@ export function CachedSongPage() {
 				</Group>
 				<Group gap="xs" className="no-print">
 					{isSignedIn ? (
-						<Button leftSection={<IconDeviceFloppy size={18} />} onClick={() => void onSave()} loading={fork.isPending}>
+						<Button leftSection={<IconDeviceFloppy size={18} />} onClick={() => void onSave()} loading={fork.isPending} disabled={refresh.isPending}>
 							{myCopies.length > 0 ? 'Save another copy' : 'Save to my songs'}
 						</Button>
 					) : (
@@ -91,7 +92,15 @@ export function CachedSongPage() {
 				</Alert>
 			)}
 
-			<SongViewer content={song.content} storageKey={`cached:${song.id}`} />
+			<SongViewer
+				content={song.content}
+				storageKey={`cached:${song.id}`}
+				refreshSource={{
+					loading: refresh.isPending,
+					disabled: fork.isPending,
+					onClick: () => refresh.mutate(String(song.id), { onSuccess: () => notifySuccess('Song refreshed from HolyChords') }),
+				}}
+			/>
 
 			{song.originalUrl && (
 				<Stack mt="xl">

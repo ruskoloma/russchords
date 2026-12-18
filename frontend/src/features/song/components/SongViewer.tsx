@@ -15,6 +15,7 @@ import {
 	IconMusic,
 	IconMusicOff,
 	IconRestore,
+	IconRefresh,
 	IconTextDecrease,
 	IconTextIncrease,
 } from '@tabler/icons-react';
@@ -38,6 +39,8 @@ interface SongViewerProps {
 	writtenKey?: string | null;
 	/** Session-storage key for the chosen transposition, e.g. `song:42`. */
 	storageKey?: string;
+	/** Available on source-cached songs only. */
+	refreshSource?: { onClick: () => void; loading: boolean; disabled?: boolean };
 }
 
 const LAYOUT_OPTIONS: Array<{ value: SheetLayout; label: string; icon: typeof IconColumns1 }> = [
@@ -52,7 +55,7 @@ const LAYOUT_OPTIONS: Array<{ value: SheetLayout; label: string; icon: typeof Ic
  * preferences are remembered on the device; the chosen key per song for the
  * browser session.
  */
-export function SongViewer({ content, writtenKey, storageKey }: SongViewerProps) {
+export function SongViewer({ content, writtenKey, storageKey, refreshSource }: SongViewerProps) {
 	const lines = useMemo(() => parseSongText(content), [content]);
 	const t = useTransposition(lines, writtenKey, storageKey ? `russchords:key:${storageKey}` : undefined);
 	const [prefs, setPrefs] = useViewerPrefs();
@@ -163,7 +166,7 @@ export function SongViewer({ content, writtenKey, storageKey }: SongViewerProps)
 						)}
 						<Menu position="bottom-end" width={240}>
 							<Menu.Target>
-								<ActionIcon size="lg" variant="default" aria-label="View options">
+								<ActionIcon size="lg" variant="default" aria-label="View options" loading={refreshSource?.loading}>
 									<IconDotsVertical size={18} />
 								</ActionIcon>
 							</Menu.Target>
@@ -199,6 +202,14 @@ export function SongViewer({ content, writtenKey, storageKey }: SongViewerProps)
 												{o.label}
 											</Menu.Item>
 										))}
+									</>
+								)}
+								{refreshSource && (
+									<>
+										<Menu.Divider />
+										<Menu.Item leftSection={<IconRefresh size={16} />} onClick={refreshSource.onClick} disabled={refreshSource.loading || refreshSource.disabled}>
+											Re-download from HolyChords
+										</Menu.Item>
 									</>
 								)}
 							</Menu.Dropdown>

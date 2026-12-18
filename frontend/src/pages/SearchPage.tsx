@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
 	ActionIcon,
@@ -19,7 +20,7 @@ import {
 import { IconAlertTriangle, IconExternalLink, IconLink, IconSearch } from '@tabler/icons-react';
 import {
 	holychordsIdFromUrl,
-	importHolychordsSong,
+	cachedSongQuery,
 	SEARCH_MAX_PAGES,
 	SEARCH_PAGE_SIZE,
 	useHolychordsSearch,
@@ -41,6 +42,7 @@ const cleanTitle = (title: string) => title.replace(/\s*[|–—-]\s*holychords.
 
 function useOpenHolychords() {
 	const navigate = useNavigate();
+	const queryClient = useQueryClient();
 	const location = useLocation();
 	const [opening, setOpening] = useState<string | null>(null);
 
@@ -48,8 +50,8 @@ function useOpenHolychords() {
 		if (opening) return;
 		setOpening(holychordsId);
 		try {
-			const songId = await importHolychordsSong(holychordsId);
-			navigate(withSource(`/song/cached/${songId}`, location));
+			await queryClient.fetchQuery(cachedSongQuery(holychordsId, true));
+			navigate(withSource(`/song/cached/${holychordsId}`, location));
 		} catch (err) {
 			notifyError(err instanceof Error ? err.message : 'Could not open this song', 'Could not open the song');
 			setOpening(null);
@@ -59,7 +61,7 @@ function useOpenHolychords() {
 	return { opening, open };
 }
 
-const resultId = (link: string) => holychordsIdFromUrl(link) ?? link.split('/').filter(Boolean).at(-1) ?? '';
+const resultId = (link: string) => holychordsIdFromUrl(link) ?? '';
 
 function ResultCard({
 	item,
@@ -79,7 +81,7 @@ function ResultCard({
 				<button
 					type="button"
 					onClick={() => onOpen(holychordsId)}
-					disabled={disabled}
+					disabled={disabled || !holychordsId}
 					aria-busy={isOpening}
 					style={{
 						all: 'unset',
