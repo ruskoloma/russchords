@@ -18,7 +18,7 @@ import { useGoBack } from '../hooks/useGoBack';
 import { notifySuccess } from '../lib/notify';
 import type { SongDto } from '../types';
 
-const EMPTY: SongFormValues = { name: '', artist: '', content: '', rootNote: null, notes: '', tags: [] };
+const EMPTY: SongFormValues = { name: '', artist: '', content: '', rootNote: null, notes: '', bpm: null, tags: [] };
 
 function useTagSuggestions() {
 	const { data } = useMySongs();
@@ -60,6 +60,7 @@ export function CreateSongPage() {
 						content: v.content,
 						rootNote: v.rootNote,
 						description: v.notes || null,
+						bpm: v.bpm,
 						tags: v.tags,
 					});
 					notifySuccess('Song created');
@@ -77,6 +78,7 @@ function toForm(song: SongDto): SongFormValues {
 		content: song.content ?? '',
 		rootNote: song.rootNote ?? null,
 		notes: song.description ?? '',
+		bpm: song.bpm ?? null,
 		tags: song.tags ?? [],
 	};
 }
@@ -135,6 +137,7 @@ export function EditSongPage() {
 							content: v.content,
 							rootNote: v.rootNote,
 							description: v.notes || null,
+							bpm: v.bpm,
 							tags: v.tags,
 						},
 					});

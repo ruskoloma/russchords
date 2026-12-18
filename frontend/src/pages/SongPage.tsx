@@ -1,3 +1,4 @@
+import { Metronome } from '../features/song/components/Metronome';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMediaQuery } from '@mantine/hooks';
 import { ActionIcon, Badge, Button, Card, Group, Menu, Stack, Text, Title, Tooltip } from '@mantine/core';
@@ -144,7 +145,10 @@ export function SongPage() {
 						))}
 					</Group>
 				)}
-				<SongActions song={song} />
+				<Group gap="sm" wrap="wrap">
+					<SongActions song={song} />
+					{song.bpm != null && <Metronome key={song.id + '-' + song.bpm} bpm={song.bpm} />}
+				</Group>
 			</PageHeader>
 
 			<SongViewer content={song.content} writtenKey={song.rootNote} storageKey={`song:${song.id}`} />

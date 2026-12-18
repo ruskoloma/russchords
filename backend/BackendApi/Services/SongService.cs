@@ -40,6 +40,7 @@ public class SongService : ISongService
             Content = dto.Content,
             Artist = dto.Artist,
             Description = dto.Description,
+            Bpm = dto.Bpm,
             RootNote = dto.RootNote,
             Tags = NormalizeTags(dto.Tags),
             AuthorId = authorId,
@@ -66,6 +67,7 @@ public class SongService : ISongService
         if (dto.Content != null) entity.Content = dto.Content;
         entity.Artist = dto.Artist;
         entity.Description = dto.Description;
+        if (dto.HasBpm) entity.Bpm = dto.Bpm;
         entity.RootNote = dto.RootNote;
 
         // Null means "don't touch tags"; anything else replaces the whole set
@@ -139,6 +141,7 @@ public class SongService : ISongService
             Content = existingSong.Content,
             Artist = existingSong.Artist,
             Description = existingSong.Description,
+            Bpm = existingSong.Bpm,
             AuthorId = userId,
             RootNote = existingSong.RootNote,
             CreatedAt = DateTime.UtcNow,

@@ -8,6 +8,7 @@ import {
 	FileButton,
 	Grid,
 	Group,
+	NumberInput,
 	SegmentedControl,
 	Select,
 	SimpleGrid,
@@ -34,6 +35,7 @@ export interface SongFormValues {
 	content: string;
 	rootNote: string | null;
 	notes: string;
+	bpm: number | null;
 	tags: string[];
 }
 
@@ -58,6 +60,7 @@ const sameValues = (a: SongFormValues, b: SongFormValues) =>
 	a.content === b.content &&
 	(a.rootNote ?? null) === (b.rootNote ?? null) &&
 	a.notes === b.notes &&
+	a.bpm === b.bpm &&
 	a.tags.join('\u0000') === b.tags.join('\u0000');
 
 function sanitizeDraft(raw: unknown): Draft | null {
@@ -73,6 +76,7 @@ function sanitizeDraft(raw: unknown): Draft | null {
 			content: v.content,
 			rootNote: typeof v.rootNote === 'string' ? v.rootNote : null,
 			notes: typeof v.notes === 'string' ? v.notes : '',
+			bpm: typeof v.bpm === 'number' && v.bpm >= 30 && v.bpm <= 300 ? Math.round(v.bpm) : null,
 			tags: Array.isArray(v.tags) ? v.tags.filter((t): t is string => typeof t === 'string') : [],
 		},
 	};
@@ -89,7 +93,9 @@ const timeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', tim
  */
 export function SongEditor({ initial, draftKey, tagSuggestions, submitLabel, onSubmit, onCancel }: SongEditorProps) {
 	const [restoredDraft] = useState(() => {
-		const draft = sanitizeDraft(readJSON<unknown>(draftKey, null));
+		const raw = readJSON<Partial<Draft> | null>(draftKey, null);
+		const draft = sanitizeDraft(raw);
+		if (draft && raw?.values?.bpm === undefined) draft.values.bpm = initial.bpm;
 		return draft && !sameValues(draft.values, initial) ? draft : null;
 	});
 	const [values, setValues] = useState<SongFormValues>(restoredDraft?.values ?? initial);
@@ -168,7 +174,7 @@ export function SongEditor({ initial, draftKey, tagSuggestions, submitLabel, onS
 	const submitRef = useRef<() => void>(() => {});
 	const submit = useCallback(async () => {
 		setTouched(true);
-		if (!values.name.trim() || saving) return;
+		if (!values.name.trim() || saving || (values.bpm != null && (!Number.isInteger(values.bpm) || values.bpm < 30 || values.bpm > 300))) return;
 		setSaving(true);
 		try {
 			await onSubmit({ ...values, name: values.name.trim(), artist: values.artist.trim(), notes: values.notes.trim() });
@@ -327,6 +333,14 @@ export function SongEditor({ initial, draftKey, tagSuggestions, submitLabel, onS
 										clearable
 										allowDeselect
 										searchable
+									/>
+									<NumberInput
+										label="Tempo (BPM)"
+										placeholder="Optional"
+										min={30} max={300} allowDecimal={false}
+										value={values.bpm ?? ''}
+										onChange={(v) => set('bpm', typeof v === 'number' ? v : null)}
+										error={values.bpm != null && (values.bpm < 30 || values.bpm > 300) ? 'Use 30–300 BPM' : null}
 									/>
 									<TagsInput
 										label="Tags"
