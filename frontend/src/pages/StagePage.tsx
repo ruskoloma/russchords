@@ -28,6 +28,7 @@ import { parseSongText } from '../features/song/helpers/songParser';
 import { useTransposition } from '../features/song/hooks/useTransposition';
 import { COLUMNS_MEDIA_QUERY, type SheetLayout } from '../features/song/hooks/useViewerPrefs';
 import { useStageSettings } from '../features/stage/hooks/useStageSettings';
+import { useWinkScroll } from '../features/stage/hooks/useWinkScroll';
 import { useAutoScroll } from '../features/stage/hooks/useAutoScroll';
 import { useExitBlocker } from '../features/stage/hooks/useExitBlocker';
 import { useWakeLock } from '../features/stage/hooks/useWakeLock';
@@ -119,6 +120,7 @@ export function StagePage() {
 	const [settingsOpened, settingsDrawer] = useDisclosure(false);
 	const [songMenuOpened, setSongMenuOpened] = useState(false);
 	const [scrolling, setScrolling] = useState(settings.autoScrollEnabled);
+	const wink = useWinkScroll(settingsOpened || songMenuOpened);
 	const [effectiveFont, setEffectiveFont] = useState(settings.fontSize);
 	const isWide = useMediaQuery(COLUMNS_MEDIA_QUERY, true, { getInitialValueInEffect: false });
 	const hasKeyboard = useMediaQuery('(pointer: fine)', true, { getInitialValueInEffect: false });
@@ -147,19 +149,20 @@ export function StagePage() {
 	// New song: back to the top, auto-scroll per preference.
 	useEffect(() => {
 		window.scrollTo({ top: 0 });
-		setScrolling(settings.autoScrollEnabled);
+		setScrolling(settings.autoScrollEnabled && !wink.enabled);
 		// Only when the song changes, not when the preference is toggled.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [index, id]);
 
 	const { setVisible: setControlsVisible } = controls;
 	const toggleScrolling = useCallback(() => {
+		if (wink.enabled) wink.setEnabled(false);
 		if (!scrolling) setControlsVisible(false); // started: get out of the way
 		setScrolling(!scrolling);
-	}, [scrolling, setControlsVisible]);
+	}, [scrolling, setControlsVisible, wink]);
 
 	useAutoScroll({
-		running: scrolling && Boolean(song),
+		running: scrolling && !wink.enabled && Boolean(song),
 		speed: settings.autoScrollSpeed,
 		onEnd: () => {
 			setScrolling(false);
@@ -388,6 +391,7 @@ export function StagePage() {
 			<div className="stage-position" aria-hidden="true">
 				{index + 1} / {entries.length}
 				{scrolling && ' · auto'}
+				{wink.enabled && ' · wink'}
 			</div>
 
 			{/* ---------------- bottom bar ---------------- */}
@@ -456,6 +460,8 @@ export function StagePage() {
 				opened={settingsOpened}
 				onClose={settingsDrawer.close}
 				settings={settings}
+				wink={wink}
+				onWinkChange={(value) => { if (value) setScrolling(false); wink.setEnabled(value); }}
 				onChange={update}
 				onReset={reset}
 				onReload={() => {

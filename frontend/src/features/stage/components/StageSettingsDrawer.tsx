@@ -26,6 +26,8 @@ export interface StageKeyControls {
 }
 
 interface StageSettingsDrawerProps {
+	wink: { enabled: boolean; status: string; error: string };
+	onWinkChange: (value: boolean) => void;
 	opened: boolean;
 	onClose: () => void;
 	settings: StageSettings;
@@ -57,6 +59,8 @@ export function StageSettingsDrawer({
 	opened,
 	onClose,
 	settings,
+	wink,
+	onWinkChange,
 	onChange,
 	onReset,
 	onReload,
@@ -190,6 +194,21 @@ export function StageSettingsDrawer({
 						checked={settings.autoScrollEnabled}
 						onChange={(e) => onChange({ autoScrollEnabled: e.currentTarget.checked })}
 					/>
+				</Stack>
+
+				<Divider />
+
+				<Stack gap="xs">
+					<Switch
+						label="Wink scroll (experimental)"
+						description="Right eye: down · Left eye: up. Blink normally to do nothing."
+						checked={wink.enabled}
+						onChange={(e) => onWinkChange(e.currentTarget.checked)}
+					/>
+					{wink.status === 'loading' && <Text size="sm" c="dimmed">Starting camera and loading face tracking…</Text>}
+					{wink.status === 'active' && <Text size="sm" c="green">Ready. Close settings, then hold one eye shut briefly and reopen it.</Text>}
+					{wink.error && <Text size="sm" c="red" role="alert">{wink.error}</Text>}
+					<Text size="xs" c="dimmed">Camera frames stay on this device. Moves 70% of the screen per wink. Stops when you leave Stage or switch apps.</Text>
 				</Stack>
 
 				<Divider />
