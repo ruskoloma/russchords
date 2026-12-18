@@ -21,6 +21,7 @@ import { ErrorState } from '../components/ErrorState';
 import { EmptyState } from '../components/EmptyState';
 import { NotFound } from '../components/NotFound';
 import { SongSkeleton } from '../components/ListSkeleton';
+import { SongNotes } from '../features/song/components/SongNotes';
 import { SongSheet } from '../features/song/components/SongSheet';
 import { parseSongText } from '../features/song/helpers/songParser';
 import { useTransposition } from '../features/song/hooks/useTransposition';
@@ -325,11 +326,7 @@ export function StagePage() {
 					)}
 				</Group>
 
-				{song?.description?.trim() && (
-					<Text size="sm" c="dimmed" mb="sm" style={{ whiteSpace: 'pre-wrap' }}>
-						{song.description}
-					</Text>
-				)}
+				<SongNotes notes={song?.description} stage />
 
 				{song ? (
 					<SongSheet

@@ -22,6 +22,19 @@ test.describe('Stage', () => {
 		await expect(page.getByRole('heading', { name: 'Song 1' })).toBeVisible();
 	});
 
+	test('shows notes above the sheet and updates them when switching songs', async ({ page }) => {
+		await page.route(/\/mock-api\/song\/1$/, (route) => route.fulfill({ json: {
+			id: 1, name: 'Song 1', content: 'C G\nLyrics line 1', rootNote: 'C', description: 'Tempo: 85 BPM\nSound: Piano + Pad',
+		} }));
+		await page.goto('/playlist/10/stage');
+		const notes = page.getByText('Tempo: 85 BPM Sound: Piano + Pad');
+		await expect(notes).toBeVisible();
+		expect((await notes.boundingBox())!.y).toBeLessThan((await page.locator('pre.song-sheet').first().boundingBox())!.y);
+		await page.getByRole('button', { name: 'Next song', exact: true }).click();
+		await expect(page.getByRole('heading', { name: 'Song 2' })).toBeVisible();
+		await expect(page.getByText('Notes', { exact: true })).toHaveCount(0);
+	});
+
 	test('the key can only be changed from the settings panel', async ({ page }) => {
 		await page.goto('/playlist/10/stage');
 		await expect(page.getByRole('heading', { name: 'Song 1' })).toBeVisible();

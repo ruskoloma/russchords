@@ -27,6 +27,22 @@ test.describe('Song page — view & transpose', () => {
 		await expect(keySelect).toHaveValue('C');
 	});
 
+	test('shows multiline notes above the song sheet', async ({ page }) => {
+		await mockSongApi(page, { description: 'Tempo: 85 BPM\nSound: Piano + Pad' });
+		await page.goto('/song/42');
+		const notes = page.getByText('Tempo: 85 BPM Sound: Piano + Pad');
+		await expect(notes).toBeVisible();
+		await expect(notes).toHaveCSS('white-space', 'pre-wrap');
+		expect((await notes.boundingBox())!.y).toBeLessThan((await page.locator('pre.song-sheet').first().boundingBox())!.y);
+	});
+
+	test('does not show an empty notes block', async ({ page }) => {
+		await mockSongApi(page, { description: '  ' });
+		await page.goto('/song/42');
+		await expect(page.locator('pre.song-sheet').first()).toBeVisible();
+		await expect(page.getByText('Notes', { exact: true })).toHaveCount(0);
+	});
+
 	test('increases font size when the Larger text button is clicked', async ({ page }) => {
 		await mockSongApi(page);
 

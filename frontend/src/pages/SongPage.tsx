@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMediaQuery } from '@mantine/hooks';
-import { ActionIcon, Badge, Button, Card, Group, Menu, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Badge, Button, Group, Menu, Stack, Tooltip } from '@mantine/core';
 import { IconCopy, IconDotsVertical, IconPencil, IconPrinter, IconShare, IconTrash } from '@tabler/icons-react';
 import { useCloneSong, useDeleteSongs, useIsSongOwner, useSong } from '../api/songs';
 import { isNotFound } from '../api/client';
@@ -13,6 +13,7 @@ import { NotFound } from '../components/NotFound';
 import { KeyBadge } from '../components/KeyBadge';
 import { SourceLinkCard } from '../components/SourceLinkCard';
 import { confirmAction } from '../components/confirm';
+import { SongNotes } from '../features/song/components/SongNotes';
 import { SongViewer } from '../features/song/components/SongViewer';
 import { StarButton } from '../features/song/components/StarButton';
 import { AddToPlaylistButton } from '../features/playlist/components/PlaylistPicker';
@@ -147,18 +148,8 @@ export function SongPage() {
 				<SongActions song={song} />
 			</PageHeader>
 
+			<SongNotes notes={song.description} />
 			<SongViewer content={song.content} writtenKey={song.rootNote} storageKey={`song:${song.id}`} />
-
-			{song.description?.trim() && (
-				<Card mt="xl" className="no-print">
-					<Title order={4} mb={6}>
-						Notes
-					</Title>
-					<Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
-						{song.description}
-					</Text>
-				</Card>
-			)}
 
 			{song.sourceUrl && (
 				<Stack mt="xl">

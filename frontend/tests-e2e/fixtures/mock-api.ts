@@ -14,6 +14,7 @@ export const MOCK_SONG = {
 	artist: 'Traditional',
 	authorId: 'test-author',
 	rootNote: 'C',
+	description: null as string | null,
 	sourceUrl: undefined,
 	content: [
 		'Verse:',
