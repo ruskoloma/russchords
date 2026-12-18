@@ -6,6 +6,7 @@ interface Song {
 	artist: string | null;
 	content: string;
 	rootNote: string | null;
+	bpm?: number | null;
 	authorId: string;
 	tags: string[];
 }

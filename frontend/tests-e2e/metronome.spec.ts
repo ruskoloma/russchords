@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test';
+import { mockBackend } from './fixtures/backend';
+import { setupDefaultMocks } from './fixtures/mock-api';
+import { signIn } from './fixtures/session';
+
+test('save and clear BPM, show transport only with a saved tempo', async ({ page }) => {
+	await setupDefaultMocks(page);
+	await signIn(page);
+	const backend = await mockBackend(page);
+	await page.goto('/song/1');
+	await expect(page.getByRole('heading', { name: 'Song 1' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Play metronome' })).toHaveCount(0);
+	await page.getByRole('link', { name: 'Edit' }).click();
+	await page.getByLabel('Tempo (BPM)').fill('85');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByRole('button', { name: 'Play metronome' })).toHaveText('85 BPM');
+	expect(backend.songs[0].bpm).toBe(85);
+	await page.getByRole('button', { name: 'Increase tempo' }).click();
+	await expect(page.getByRole('button', { name: 'Play metronome' })).toHaveText('86 BPM');
+	await page.goto('/playlist/10/stage');
+	await expect(page.getByRole('button', { name: 'Play metronome' })).toHaveText('85 BPM');
+	await expect(page.getByRole('button', { name: 'Increase tempo' })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Play metronome' }).click();
+	await expect(page.getByRole('button', { name: 'Stop metronome' })).toBeVisible();
+	await page.getByRole('button', { name: 'Stop metronome' }).click();
+	await expect(page.getByRole('button', { name: 'Play metronome' })).toBeVisible();
+	await page.goto('/song/1');
+	await page.getByRole('link', { name: 'Edit' }).click();
+	await page.getByLabel('Tempo (BPM)').clear();
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByRole('button', { name: 'Play metronome' })).toHaveCount(0);
+	expect(backend.songs[0].bpm).toBeNull();
+});

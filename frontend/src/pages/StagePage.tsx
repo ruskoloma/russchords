@@ -1,3 +1,4 @@
+import { Metronome } from '../features/song/components/Metronome';
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQueries } from '@tanstack/react-query';
@@ -312,6 +313,7 @@ export function StagePage() {
 						</Title>
 						{(song?.artist ?? entry?.artist) && <Text c="dimmed">{song?.artist ?? entry?.artist}</Text>}
 					</div>
+					{song?.bpm != null && <Metronome key={song.id + '-' + song.bpm} bpm={song.bpm} compact />}
 					{hasChords && (
 						<div style={{ flexShrink: 0, textAlign: 'right' }}>
 							<Text fw={700} ff="monospace" size="lg" c="var(--chord-color)" lh={1.2}>

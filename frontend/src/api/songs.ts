@@ -97,6 +97,7 @@ export function useUpdateSong() {
 							content: dto.content ?? prev.content,
 							artist: dto.artist ?? undefined,
 							description: dto.description ?? null,
+							bpm: dto.bpm === undefined ? prev.bpm : dto.bpm,
 							rootNote: dto.rootNote ?? undefined,
 							tags: dto.tags ?? prev.tags,
 						}
