@@ -154,6 +154,38 @@ test.describe('Stage', () => {
 		await expect(page.locator('.stage')).toHaveAttribute('data-controls', 'hidden');
 	});
 
+	test('horizontal swipes keep the current song while the arrows and picker still work', async ({ page }) => {
+		await page.goto('/playlist/10/stage');
+		await page.getByRole('button', { name: 'Next song', exact: true }).click();
+		const currentSong = page.locator('.stage-song-heading').getByRole('heading');
+		await expect(currentSong).toHaveText('Song 2');
+
+		const swipe = async (from: number, to: number) => {
+			await currentSong.evaluate((target, [startX, endX]) => {
+				const touch = (clientX: number) => new Touch({ identifier: 1, target, clientX, clientY: 140 });
+				target.dispatchEvent(new TouchEvent('touchstart', {
+					bubbles: true,
+					touches: [touch(startX)],
+				}));
+				target.dispatchEvent(new TouchEvent('touchend', {
+					bubbles: true,
+					changedTouches: [touch(endX)],
+				}));
+			}, [from, to]);
+		};
+		await swipe(290, 90);
+		await expect(currentSong).toHaveText('Song 2');
+		await swipe(90, 290);
+		await expect(currentSong).toHaveText('Song 2');
+
+		await page.getByRole('button', { name: 'Choose song' }).click();
+		await page.getByRole('menuitem', { name: /Song 3/ }).click();
+		await expect(currentSong).toHaveText('Song 3');
+
+		await page.getByRole('button', { name: 'Previous song', exact: true }).click();
+		await expect(currentSong).toHaveText('Song 2');
+	});
+
 	test('controls get out of the way while reading and come back on tap', async ({ page }) => {
 		await page.goto('/playlist/10/stage');
 		const next = page.getByRole('button', { name: 'Next song', exact: true });

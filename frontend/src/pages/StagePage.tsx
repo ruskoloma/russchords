@@ -29,7 +29,6 @@ import { useStageSettings } from '../features/stage/hooks/useStageSettings';
 import { useWinkScroll } from '../features/stage/hooks/useWinkScroll';
 import { useExitBlocker } from '../features/stage/hooks/useExitBlocker';
 import { useWakeLock } from '../features/stage/hooks/useWakeLock';
-import { useSwipeNavigation } from '../features/stage/hooks/useSwipeNavigation';
 import { StageSettingsDrawer } from '../features/stage/components/StageSettingsDrawer';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { usePersistentState } from '../lib/storage';
@@ -147,7 +146,6 @@ export function StagePage() {
 	}, [index, id]);
 
 	const { setVisible: setControlsVisible } = controls;
-	useSwipeNavigation({ onSwipeLeft: next, onSwipeRight: prev, enabled: !settingsOpened && !songMenuOpened });
 
 	// Keyboard + Bluetooth page-turner pedals. Nothing here changes the song.
 	useEffect(() => {

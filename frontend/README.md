@@ -47,7 +47,7 @@ performance view. It is built so nothing changes by accident mid-song:
   Key, text size, layout and the rest live in the settings panel.
 - The bars slide away when you scroll down and return when you tap the song
   or scroll back to the top.
-- Swipes, arrow keys and page-turner pedals move between songs and pages.
+- Use the arrows or the song picker to change songs. Page-turner pedals scroll the current song.
 - The current song (per tab) and each song's key are remembered.
 
 ## Sessions
