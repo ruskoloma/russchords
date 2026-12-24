@@ -241,6 +241,11 @@ export function StagePage() {
 
 	const bigButton = 52;
 	const hidden = !controls.visible;
+	const notes = song?.description?.trim();
+	const bpm = song?.bpm;
+	const hasMetronome = bpm != null && Number.isInteger(bpm) && bpm >= 30 && bpm <= 300;
+	const notesPinned = Boolean(notes && settings.pinNotes);
+	const metronomePinned = hasMetronome && settings.pinMetronome;
 
 	return (
 		<Box className="stage" data-controls={hidden ? 'hidden' : 'visible'}>
@@ -303,91 +308,101 @@ export function StagePage() {
 			{/* ---------------- song ---------------- */}
 			<Box
 				className="stage-content"
+				data-pin-notes={notesPinned || undefined}
+				data-pin-metronome={metronomePinned || undefined}
 				px={{ base: 'md', sm: 'xl' }}
 				maw={layout === 'single' ? 960 : 1440}
 				mx="auto"
 				onClick={onContentClick}
 			>
-				<Group justify="space-between" align="flex-start" wrap="nowrap" mb="sm">
-					<div style={{ minWidth: 0 }}>
-						<Title order={2} style={{ overflowWrap: 'anywhere' }}>
-							{song?.name ?? entry?.name}
-						</Title>
-						{(song?.artist ?? entry?.artist) && <Text c="dimmed">{song?.artist ?? entry?.artist}</Text>}
-					</div>
-					{song?.bpm != null && <Metronome key={song.id + '-' + song.bpm} bpm={song.bpm} compact />}
-					{hasChords && (
-						<div style={{ flexShrink: 0, textAlign: 'right' }}>
-							<Text fw={700} ff="monospace" size="lg" c="var(--chord-color)" lh={1.2}>
-								{t.key}
+				<div className="stage-song-heading">
+					<Title order={2} style={{ overflowWrap: 'anywhere' }}>
+						{song?.name ?? entry?.name}
+					</Title>
+					{(song?.artist ?? entry?.artist) && <Text c="dimmed">{song?.artist ?? entry?.artist}</Text>}
+				</div>
+				{hasChords && (
+					<div className="stage-song-key">
+						<Text fw={700} ff="monospace" size="lg" c="var(--chord-color)" lh={1.2}>
+							{t.key}
+						</Text>
+						{t.isTransposed && (
+							<Text size="xs" c="dimmed">
+								from {t.baseKey}
 							</Text>
-							{t.isTransposed && (
-								<Text size="xs" c="dimmed">
-									from {t.baseKey}
-								</Text>
-							)}
-						</div>
-					)}
-				</Group>
-
-				{song?.description?.trim() && (
-					<Text size="sm" c="dimmed" mb="sm" style={{ whiteSpace: 'pre-wrap' }}>
-						{song.description}
+						)}
+					</div>
+				)}
+				{song && hasMetronome && (
+					<div className="stage-metronome">
+						<Metronome key={song.id + '-' + bpm} bpm={bpm} compact />
+					</div>
+				)}
+				{notes && (
+					<Text
+						className="stage-notes"
+						size="sm"
+						c="dimmed"
+						style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
+					>
+						{notes}
 					</Text>
 				)}
 
-				{song ? (
-					<SongSheet
-						lines={lines}
-						transpose={t.transpose}
-						hideChords={settings.hideChords}
-						fontSize={settings.fontSize}
-						fitWidth={settings.fitWidth}
-						layout={layout}
-						onEffectiveFontSize={setEffectiveFont}
-					/>
-				) : songState?.error ? (
-					isNotFound(songState.error) ? (
-						<Text c="dimmed" py="xl">
-							This song is no longer available.
-						</Text>
+				<div className="stage-sheet-content">
+					{song ? (
+						<SongSheet
+							lines={lines}
+							transpose={t.transpose}
+							hideChords={settings.hideChords}
+							fontSize={settings.fontSize}
+							fitWidth={settings.fitWidth}
+							layout={layout}
+							onEffectiveFontSize={setEffectiveFont}
+						/>
+					) : songState?.error ? (
+						isNotFound(songState.error) ? (
+							<Text c="dimmed" py="xl">
+								This song is no longer available.
+							</Text>
+						) : (
+							<ErrorState error={songState.error} onRetry={() => void songState.refetch()} />
+						)
 					) : (
-						<ErrorState error={songState.error} onRetry={() => void songState.refetch()} />
-					)
-				) : (
-					<SongSkeleton />
-				)}
+						<SongSkeleton />
+					)}
 
-				{nextEntry && (
-					<Card
-						component="button"
-						type="button"
-						onClick={next}
-						mt="xl"
-						w="100%"
-						ta="left"
-						className="clickable-card"
-						style={{ borderColor: 'var(--mantine-primary-color-light-color)', cursor: 'pointer' }}
-						aria-label={`Next song: ${nextEntry.name}`}
-					>
-						<Group justify="space-between" wrap="nowrap">
-							<div style={{ minWidth: 0 }}>
-								<Text size="xs" c="dimmed" fw={700} tt="uppercase">
-									Up next
-								</Text>
-								<Text fw={700} truncate>
-									{nextEntry.name}
-								</Text>
-								{nextEntry.artist && (
-									<Text size="sm" c="dimmed" truncate>
-										{nextEntry.artist}
+					{nextEntry && (
+						<Card
+							component="button"
+							type="button"
+							onClick={next}
+							mt="xl"
+							w="100%"
+							ta="left"
+							className="clickable-card"
+							style={{ borderColor: 'var(--mantine-primary-color-light-color)', cursor: 'pointer' }}
+							aria-label={`Next song: ${nextEntry.name}`}
+						>
+							<Group justify="space-between" wrap="nowrap">
+								<div style={{ minWidth: 0 }}>
+									<Text size="xs" c="dimmed" fw={700} tt="uppercase">
+										Up next
 									</Text>
-								)}
-							</div>
-							<IconPlayerTrackNext size={24} style={{ color: 'var(--mantine-primary-color-filled)', flexShrink: 0 }} />
-						</Group>
-					</Card>
-				)}
+									<Text fw={700} truncate>
+										{nextEntry.name}
+									</Text>
+									{nextEntry.artist && (
+										<Text size="sm" c="dimmed" truncate>
+											{nextEntry.artist}
+										</Text>
+									)}
+								</div>
+								<IconPlayerTrackNext size={24} style={{ color: 'var(--mantine-primary-color-filled)', flexShrink: 0 }} />
+							</Group>
+						</Card>
+					)}
+				</div>
 			</Box>
 
 			{/* Where am I in the set — visible only while the controls are hidden. */}

@@ -168,6 +168,23 @@ export function StageSettingsDrawer({
 				<Divider />
 
 				<Stack gap="sm">
+					<Switch
+						label="Pin notes"
+						description="Keep song notes visible while scrolling"
+						checked={settings.pinNotes}
+						onChange={(e) => onChange({ pinNotes: e.currentTarget.checked })}
+					/>
+					<Switch
+						label="Pin metronome"
+						description="Keep the metronome visible while scrolling"
+						checked={settings.pinMetronome}
+						onChange={(e) => onChange({ pinMetronome: e.currentTarget.checked })}
+					/>
+				</Stack>
+
+				<Divider />
+
+				<Stack gap="sm">
 					<Text fw={700} size="sm">
 						Auto-scroll
 					</Text>

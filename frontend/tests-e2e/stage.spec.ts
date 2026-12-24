@@ -22,6 +22,80 @@ test.describe('Stage', () => {
 		await expect(page.getByRole('heading', { name: 'Song 1' })).toBeVisible();
 	});
 
+	test('pins notes and metronome independently and remembers the settings', async ({ page }) => {
+		const description = 'Play the first chorus softly';
+		await page.route(/\/mock-api\/song\/1$/, (route) => route.fulfill({
+			json: {
+				id: 1,
+				name: 'Song 1',
+				rootNote: 'C',
+				content: 'C G\n' + Array.from({ length: 80 }, (_, i) => `Lyrics line ${i + 1}`).join('\n'),
+				description,
+				bpm: 85,
+			},
+		}));
+		await page.goto('/playlist/10/stage');
+
+		const notes = page.getByText(description);
+		const metronome = page.getByRole('button', { name: 'Play metronome' });
+		const panel = page.getByRole('dialog', { name: 'Stage settings' });
+		const pinNotes = panel.getByLabel('Pin notes');
+		const pinMetronome = panel.getByLabel('Pin metronome');
+		const openSettings = async () => {
+			await page.evaluate(() => window.scrollTo(0, 0));
+			const button = page.getByRole('button', { name: 'Stage settings' });
+			await expect(button).toBeInViewport({ ratio: 1 });
+			await button.click();
+		};
+		const scrollSong = async () => {
+			await page.evaluate(() => window.scrollTo(0, 600));
+			await expect(page.locator('.stage')).toHaveAttribute('data-controls', 'hidden');
+		};
+
+		await expect(notes).toBeInViewport();
+		await expect(metronome).toBeInViewport();
+		await scrollSong();
+		await expect(notes).not.toBeInViewport();
+		await expect(metronome).not.toBeInViewport();
+
+		await openSettings();
+		await expect(pinNotes).not.toBeChecked();
+		await expect(pinMetronome).not.toBeChecked();
+		await panel.getByText('Pin notes', { exact: true }).click();
+		await page.keyboard.press('Escape');
+		await scrollSong();
+		await expect(notes).toBeInViewport();
+		await expect(metronome).not.toBeInViewport();
+
+		await openSettings();
+		await panel.getByText('Pin metronome', { exact: true }).click();
+		await page.keyboard.press('Escape');
+		await scrollSong();
+		await expect(notes).toBeInViewport();
+		await expect(metronome).toBeInViewport();
+		const notesBox = (await notes.boundingBox())!;
+		const metronomeBox = (await metronome.boundingBox())!;
+		expect(notesBox.x + notesBox.width).toBeLessThan(metronomeBox.x);
+		expect(metronomeBox.y).toBeLessThan(notesBox.y + notesBox.height);
+
+		await page.evaluate(() => window.scrollTo(0, 0));
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		await expect(notes).toBeInViewport();
+		await openSettings();
+		await expect(pinNotes).toBeChecked();
+		await expect(pinMetronome).toBeChecked();
+		await panel.getByText('Pin notes', { exact: true }).click();
+		await page.keyboard.press('Escape');
+		await scrollSong();
+		await expect(notes).not.toBeInViewport();
+		await expect(metronome).toBeInViewport();
+
+		await openSettings();
+		await panel.getByRole('button', { name: 'Reset', exact: true }).click();
+		await expect(pinNotes).not.toBeChecked();
+		await expect(pinMetronome).not.toBeChecked();
+	});
+
 	test('the key can only be changed from the settings panel', async ({ page }) => {
 		await page.goto('/playlist/10/stage');
 		await expect(page.getByRole('heading', { name: 'Song 1' })).toBeVisible();
