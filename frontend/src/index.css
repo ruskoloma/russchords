@@ -286,6 +286,17 @@ button.list-row:hover,
 	tab-size: 4;
 }
 
+.metronome-button {
+	-webkit-touch-callout: none;
+	user-select: none;
+	touch-action: manipulation;
+}
+
+.metronome-button[data-beat] {
+	background-color: var(--mantine-color-white);
+	color: var(--mantine-color-brand-9);
+}
+
 /* ------------------------------------------------------------------ */
 /* Stage                                                              */
 /* ------------------------------------------------------------------ */
