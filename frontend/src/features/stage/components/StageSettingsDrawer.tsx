@@ -14,7 +14,7 @@ import {
 import { IconMinus, IconPlus, IconRefresh, IconRotate } from '@tabler/icons-react';
 import type { SheetLayout } from '../../song/hooks/useViewerPrefs';
 import { FONT_MAX, FONT_MIN } from '../../song/hooks/useViewerPrefs';
-import { SCROLL_MAX, SCROLL_MIN, type StageSettings } from '../hooks/useStageSettings';
+import type { StageSettings } from '../hooks/useStageSettings';
 
 export interface StageKeyControls {
 	key: string;
@@ -48,7 +48,6 @@ const SHORTCUTS: Array<[string[], string]> = [
 	[['←'], 'Previous song'],
 	[['PgDn', 'Space'], 'Scroll down (page-turn pedals)'],
 	[['PgUp'], 'Scroll up'],
-	[['A'], 'Start / pause auto-scroll'],
 ];
 
 /**
@@ -179,37 +178,6 @@ export function StageSettingsDrawer({
 						description="Keep the metronome visible while scrolling"
 						checked={settings.pinMetronome}
 						onChange={(e) => onChange({ pinMetronome: e.currentTarget.checked })}
-					/>
-				</Stack>
-
-				<Divider />
-
-				<Stack gap="sm">
-					<Text fw={700} size="sm">
-						Auto-scroll
-					</Text>
-					<div>
-						<Group justify="space-between" mb={4}>
-							<Text size="sm">Speed</Text>
-							<Text size="sm" c="dimmed">
-								{settings.autoScrollSpeed} px/s
-							</Text>
-						</Group>
-						<Slider
-							min={SCROLL_MIN}
-							max={SCROLL_MAX}
-							step={5}
-							value={settings.autoScrollSpeed}
-							onChange={(autoScrollSpeed) => onChange({ autoScrollSpeed })}
-							label={null}
-							aria-label="Auto-scroll speed"
-						/>
-					</div>
-					<Switch
-						label="Start automatically"
-						description="Begin scrolling when a song opens"
-						checked={settings.autoScrollEnabled}
-						onChange={(e) => onChange({ autoScrollEnabled: e.currentTarget.checked })}
 					/>
 				</Stack>
 

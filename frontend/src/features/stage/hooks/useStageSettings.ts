@@ -8,10 +8,6 @@ export interface StageSettings {
 	layout: SheetLayout;
 	pinNotes: boolean;
 	pinMetronome: boolean;
-	/** Auto-scroll speed in px/s. */
-	autoScrollSpeed: number;
-	/** Start scrolling automatically when a song opens. */
-	autoScrollEnabled: boolean;
 	/** Dark screen regardless of the app theme (for dim rooms). */
 	darkScreen: boolean;
 }
@@ -23,13 +19,8 @@ export const DEFAULT_STAGE_SETTINGS: StageSettings = {
 	layout: 'single',
 	pinNotes: false,
 	pinMetronome: false,
-	autoScrollSpeed: 25,
-	autoScrollEnabled: false,
 	darkScreen: false,
 };
-
-export const SCROLL_MIN = 5;
-export const SCROLL_MAX = 120;
 
 function sanitize(raw: unknown): StageSettings {
 	const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
@@ -42,11 +33,6 @@ function sanitize(raw: unknown): StageSettings {
 		fitWidth: bool(r.fitWidth, d.fitWidth),
 		hideChords: bool(r.hideChords, d.hideChords),
 		layout: ['single', 'columns-song', 'columns-sections'].includes(layout) ? layout : d.layout,
-		autoScrollSpeed:
-			typeof r.autoScrollSpeed === 'number'
-				? Math.min(SCROLL_MAX, Math.max(SCROLL_MIN, r.autoScrollSpeed))
-				: d.autoScrollSpeed,
-		autoScrollEnabled: bool(r.autoScrollEnabled, d.autoScrollEnabled),
 		pinNotes: bool(r.pinNotes, d.pinNotes),
 		pinMetronome: bool(r.pinMetronome, d.pinMetronome),
 		// `stageMode` is the name used before play mode became Stage.

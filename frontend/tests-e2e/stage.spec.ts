@@ -114,7 +114,6 @@ test.describe('Stage', () => {
 		await page.goto('/playlist/10/stage');
 		await expect(page.getByRole('heading', { name: 'Song 1' })).toBeVisible();
 
-		// One tap can only move between songs or toggle auto-scroll.
 		await expect(page.getByRole('button', { name: 'Transpose up' })).toHaveCount(0);
 		await expect(page.getByRole('button', { name: /text/i })).toHaveCount(0);
 
@@ -126,6 +125,33 @@ test.describe('Stage', () => {
 
 		await expect(page.locator('.stage-content').getByText('from C')).toBeVisible();
 		await expect(page.locator('.song-sheet').first()).toContainText('C#');
+	});
+
+	test('ignores old auto-scroll preferences and removes the transport and shortcut', async ({ page }) => {
+		await page.addInitScript(() => {
+			localStorage.setItem('russchords-playmode-settings', JSON.stringify({
+				autoScrollEnabled: true,
+				autoScrollSpeed: 120,
+			}));
+		});
+		await page.goto('/playlist/10/stage');
+		await expect(page.getByRole('heading', { name: 'Song 1' })).toBeVisible();
+		await expect(page.locator('.stage-bar--bottom button')).toHaveCount(2);
+
+		await page.getByRole('button', { name: 'Stage settings' }).click();
+		const panel = page.getByRole('dialog', { name: 'Stage settings' });
+		await expect(panel).toBeVisible();
+		await expect(panel.getByText(/auto-scroll|start automatically/i)).toHaveCount(0);
+		await expect(panel.getByRole('slider', { name: 'Auto-scroll speed' })).toHaveCount(0);
+		await page.keyboard.press('Escape');
+
+		await expect(panel).toBeHidden();
+		await page.keyboard.press('a');
+		await expect(page.locator('.stage')).toHaveAttribute('data-controls', 'visible');
+		expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+		await page.keyboard.press('PageDown');
+		await expect(page.locator('.stage')).toHaveAttribute('data-controls', 'hidden');
 	});
 
 	test('controls get out of the way while reading and come back on tap', async ({ page }) => {

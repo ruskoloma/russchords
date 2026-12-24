@@ -43,10 +43,10 @@ src/
 `/playlist/:id/stage` (formerly "play mode"; `/play` redirects) is the
 performance view. It is built so nothing changes by accident mid-song:
 
-- One tap can only go to the previous / next song or toggle auto-scroll.
+- The bottom bar has one-tap controls for the previous and next songs.
   Key, text size, layout and the rest live in the settings panel.
-- The bars slide away while reading (scrolling down or auto-scroll) and come
-  back on a tap on the song or at the top of the page.
+- The bars slide away when you scroll down and return when you tap the song
+  or scroll back to the top.
 - Swipes, arrow keys and page-turner pedals move between songs and pages.
 - The current song (per tab) and each song's key are remembered.
 

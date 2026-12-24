@@ -10,8 +10,6 @@ import {
 	IconChevronDown,
 	IconChevronLeft,
 	IconChevronRight,
-	IconPlayerPauseFilled,
-	IconPlayerPlayFilled,
 	IconPlayerTrackNext,
 	IconX,
 } from '@tabler/icons-react';
@@ -29,7 +27,6 @@ import { useTransposition } from '../features/song/hooks/useTransposition';
 import { COLUMNS_MEDIA_QUERY, type SheetLayout } from '../features/song/hooks/useViewerPrefs';
 import { useStageSettings } from '../features/stage/hooks/useStageSettings';
 import { useWinkScroll } from '../features/stage/hooks/useWinkScroll';
-import { useAutoScroll } from '../features/stage/hooks/useAutoScroll';
 import { useExitBlocker } from '../features/stage/hooks/useExitBlocker';
 import { useWakeLock } from '../features/stage/hooks/useWakeLock';
 import { useSwipeNavigation } from '../features/stage/hooks/useSwipeNavigation';
@@ -59,9 +56,8 @@ function useDarkScreen(enabled: boolean) {
 }
 
 /**
- * Hides the Stage controls while the performer reads: once auto-scroll starts
- * or the page is scrolled down. A tap on the song brings them back; they also
- * come back at the very top of the page.
+ * Hides the Stage controls when scrolling down. Tapping the song or returning
+ * to the top brings the controls back.
  */
 function useControlsVisibility(pinned: boolean) {
 	const [visible, setVisible] = useState(true);
@@ -94,8 +90,8 @@ function useControlsVisibility(pinned: boolean) {
  * Stage: full-screen performance view of a playlist, one song at a time.
  *
  * Built for focus and for not changing anything by accident: the screen shows
- * only the song, controls slide away while reading (tap to bring them back),
- * and the only things one tap can do are previous / next song and auto-scroll.
+ * the song with controls that slide away while reading. With the controls
+ * visible, one tap goes to the previous or next song.
  * Key, text size and layout live in the settings panel. The current song is
  * remembered, so an accidental reload or exit resumes in the same place.
  */
@@ -119,7 +115,6 @@ export function StagePage() {
 	const { settings, update, reset } = useStageSettings();
 	const [settingsOpened, settingsDrawer] = useDisclosure(false);
 	const [songMenuOpened, setSongMenuOpened] = useState(false);
-	const [scrolling, setScrolling] = useState(settings.autoScrollEnabled);
 	const wink = useWinkScroll(settingsOpened || songMenuOpened);
 	const [effectiveFont, setEffectiveFont] = useState(settings.fontSize);
 	const isWide = useMediaQuery(COLUMNS_MEDIA_QUERY, true, { getInitialValueInEffect: false });
@@ -146,29 +141,12 @@ export function StagePage() {
 	const next = useCallback(() => goTo(index + 1), [goTo, index]);
 	const prev = useCallback(() => goTo(index - 1), [goTo, index]);
 
-	// New song: back to the top, auto-scroll per preference.
+	// Return to the top when switching songs.
 	useEffect(() => {
 		window.scrollTo({ top: 0 });
-		setScrolling(settings.autoScrollEnabled && !wink.enabled);
-		// Only when the song changes, not when the preference is toggled.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [index, id]);
 
 	const { setVisible: setControlsVisible } = controls;
-	const toggleScrolling = useCallback(() => {
-		if (wink.enabled) wink.setEnabled(false);
-		if (!scrolling) setControlsVisible(false); // started: get out of the way
-		setScrolling(!scrolling);
-	}, [scrolling, setControlsVisible, wink]);
-
-	useAutoScroll({
-		running: scrolling && !wink.enabled && Boolean(song),
-		speed: settings.autoScrollSpeed,
-		onEnd: () => {
-			setScrolling(false);
-			setControlsVisible(true); // end of the song: show Next
-		},
-	});
 	useSwipeNavigation({ onSwipeLeft: next, onSwipeRight: prev, enabled: !settingsOpened && !songMenuOpened });
 
 	// Keyboard + Bluetooth page-turner pedals. Nothing here changes the song.
@@ -194,15 +172,11 @@ export function StagePage() {
 					e.preventDefault();
 					window.scrollBy({ top: -page(), behavior: 'smooth' });
 					break;
-				case 'a':
-				case 'A':
-					toggleScrolling();
-					break;
 			}
 		};
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
-	}, [next, prev, toggleScrolling, settingsOpened]);
+	}, [next, prev, settingsOpened]);
 
 	const onContentClick = (e: MouseEvent<HTMLElement>) => {
 		const target = e.target as Element;
@@ -400,7 +374,6 @@ export function StagePage() {
 			{/* Where am I in the set — visible only while the controls are hidden. */}
 			<div className="stage-position" aria-hidden="true">
 				{index + 1} / {entries.length}
-				{scrolling && ' · auto'}
 				{wink.enabled && ' · wink'}
 			</div>
 
@@ -428,18 +401,6 @@ export function StagePage() {
 							<IconChevronLeft size={26} />
 						</ActionIcon>
 					)}
-
-					<ActionIcon
-						size={bigButton}
-						radius="xl"
-						variant={scrolling ? 'filled' : 'light'}
-						color="brand"
-						onClick={toggleScrolling}
-						aria-label={scrolling ? 'Pause auto-scroll' : 'Start auto-scroll'}
-						aria-pressed={scrolling}
-					>
-						{scrolling ? <IconPlayerPauseFilled size={22} /> : <IconPlayerPlayFilled size={22} />}
-					</ActionIcon>
 
 					{isWide ? (
 						<Button
@@ -471,7 +432,7 @@ export function StagePage() {
 				onClose={settingsDrawer.close}
 				settings={settings}
 				wink={wink}
-				onWinkChange={(value) => { if (value) setScrolling(false); wink.setEnabled(value); }}
+				onWinkChange={wink.setEnabled}
 				onChange={update}
 				onReset={reset}
 				onReload={() => {
